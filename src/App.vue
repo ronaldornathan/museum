@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import HelloWorld from './components/HelloWorld.vue'
+import { RouterView } from "vue-router";
 </script>
 
 <template>
-  <HelloWorld />
+  <div class="h-dvh bg-[url(/museum-hall.jpg)]">
+    <RouterView class="h-screen bg-transparent backdrop-blur-[3px]" />
+  </div>
 </template>
