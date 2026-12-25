@@ -2,12 +2,139 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/logo.jpeg" />
+
+    <!-- Configuration générale -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>museum</title>
+    <meta name="theme-color" content="#141414" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    <!-- SEO principal -->
+    <title>Museum — Découvrez l'art, les œuvres et les artistes</title>
+    <meta 
+      name="author" 
+      content="OrssiMp - Développeur Web Junior Full-Stack et Mobile , Formateur en informatique"
+    />
+    
+    <meta
+      name="description"
+      content="Explorez Museum, un musée numérique dédié à la découverte des œuvres d'art, des artistes et des mouvements artistiques. Découvrez, apprenez et partagez votre passion pour l'art."
+    />
+
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+
+    <meta
+      name="googlebot"
+      content="index, follow"
+    />
+
+    <meta
+      name="application-name"
+      content="Museum"
+    />
+
+    <!-- URL canonique -->
+    <link
+      rel="canonical"
+      href="https://ronaldornathan.github.io/museum/"
+    />
+
+    <!-- Favicon -->
+    <link
+      rel="icon"
+      type="image/jpeg"
+      href="%BASE_URL%logo.jpeg"
+    />
+
+    <link
+      rel="apple-touch-icon"
+      href="%BASE_URL%logo.jpeg"
+    />
+
+    <!-- Open Graph : Facebook, LinkedIn, WhatsApp... -->
+    <meta property="og:type" content="website" />
+
+    <meta
+      property="og:site_name"
+      content="Museum"
+    />
+
+    <meta
+      property="og:title"
+      content="Museum — Découvrez l'art autrement"
+    />
+
+    <meta
+      property="og:description"
+      content="Un espace numérique pour explorer les œuvres artistiques, découvrir les artistes et plonger dans l'histoire de l'art."
+    />
+
+    <meta
+      property="og:url"
+      content="https://ronaldornathan.github.io/museum/"
+    />
+
+    <meta
+      property="og:image"
+      content="https://ronaldornathan.github.io/museum/logo.jpeg"
+    />
+
+    <meta
+      property="og:image:alt"
+      content="Museum — Plateforme de découverte artistique"
+    />
+
+    <meta
+      property="og:locale"
+      content="fr_FR"
+    />
+
+    <!-- Twitter / X Cards -->
+    <meta
+      name="twitter:card"
+      content="summary_large_image"
+    />
+
+    <meta
+      name="twitter:title"
+      content="Museum — Découvrez l'art autrement"
+    />
+
+    <meta
+      name="twitter:description"
+      content="Explorez les œuvres d'art, découvrez les artistes et plongez dans l'histoire de l'art avec Museum."
+    />
+
+    <meta
+      name="twitter:image"
+      content="https://ronaldornathan.github.io/museum/logo.jpeg"
+    />
+
+    <meta
+      name="twitter:image:alt"
+      content="Museum — Plateforme culturelle et artistique"
+    />
+
+    <!-- Données structurées Schema.org -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Museum",
+        "url": "https://ronaldornathan.github.io/museum/",
+        "description": "Un musée numérique dédié à la découverte des œuvres d'art, des artistes et des mouvements artistiques.",
+        "inLanguage": "fr"
+      }
+    </script>
+
+    <!-- Application -->
+    <script type="module" src="/src/main.ts"></script>
   </head>
+
   <body>
     <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
