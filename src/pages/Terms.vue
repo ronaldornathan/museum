@@ -38,14 +38,5 @@
       </p>
     </section>
 
-    <section class="space-y-3 text-sm sm:text-base text-white/80 leading-relaxed">
-      <h2 class="text-lg font-semibold text-white">4. Comptes & sécurité</h2>
-      <p>
-        Lorsque le serveur SQLite local est utilisé, les mots de passe sont
-        hachés via <code>scrypt</code> avec sel aléatoire et les sessions sont
-        signées. Le mode hors ligne (<code>localStorage</code>) est destiné
-        uniquement à la démonstration locale sur votre navigateur.
-      </p>
-    </section>
   </article>
 </template>

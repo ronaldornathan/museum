@@ -104,7 +104,7 @@ const glassBarClass =
       class="w-full max-w-6xl mx-auto px-6 py-8 border-t border-white/10
              flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/55"
     >
-      <span>Museum · Plateforme culturelle numérique</span>
+      <span>Museum · Plateforme culturelle numérique - by OrssiMp</span>
       <div class="flex flex-wrap items-center gap-4">
         <RouterLink to="/about" class="hover:text-white transition">À propos</RouterLink>
         <RouterLink to="/terms" class="hover:text-white transition">Conditions d’utilisation</RouterLink>

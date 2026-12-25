@@ -10,7 +10,9 @@
       <p class="text-xs text-white/55">Dernière mise à jour : décembre 2026</p>
     </header>
 
-    <section class="space-y-3 text-sm sm:text-base text-white/80 leading-relaxed">
+    <section
+      class="space-y-3 text-sm sm:text-base text-white/80 leading-relaxed"
+    >
       <h2 class="text-lg font-semibold text-white">1. Données collectées</h2>
       <p>
         Museum enregistre uniquement les informations strictement nécessaires à
@@ -19,18 +21,21 @@
       </p>
     </section>
 
-    <section class="space-y-3 text-sm sm:text-base text-white/80 leading-relaxed">
-      <h2 class="text-lg font-semibold text-white">2. Stockage local et base SQLite</h2>
+    <section
+      class="space-y-3 text-sm sm:text-base text-white/80 leading-relaxed"
+    >
+      <h2 class="text-lg font-semibold text-white">
+        2. Stockage local et base SQLite
+      </h2>
       <p>
-        Les données peuvent être stockées dans votre navigateur
-        (<code>localStorage</code>) en mode démonstration, ou dans la base
-        SQLite hébergée par le serveur fourni dans le dossier
-        <code>server/</code>. Aucune donnée n’est transmise à des services
+        Les données sont sécurisée. Aucune donnée n’est transmise à des services
         publicitaires tiers.
       </p>
     </section>
 
-    <section class="space-y-3 text-sm sm:text-base text-white/80 leading-relaxed">
+    <section
+      class="space-y-3 text-sm sm:text-base text-white/80 leading-relaxed"
+    >
       <h2 class="text-lg font-semibold text-white">3. Images téléversées</h2>
       <p>
         Les fichiers image ajoutés depuis votre appareil sont contrôlés (type
@@ -38,7 +43,9 @@
       </p>
     </section>
 
-    <section class="space-y-3 text-sm sm:text-base text-white/80 leading-relaxed">
+    <section
+      class="space-y-3 text-sm sm:text-base text-white/80 leading-relaxed"
+    >
       <h2 class="text-lg font-semibold text-white">4. Vos droits</h2>
       <p>
         Vous pouvez modifier votre profil, supprimer vos publications ou
