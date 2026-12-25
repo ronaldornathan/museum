@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { Home, Layers, Compass, Info, User, LogIn } from 'lucide-vue-next'
+import {
+  Home,
+  Layers,
+  Compass,
+  BookOpen,
+  GalleryVerticalEnd,
+  User,
+  LogIn,
+} from 'lucide-vue-next'
 import VLink from '../components/VLink.vue'
 import { useAppStore } from '../composables/useAppStore'
 
@@ -11,10 +19,11 @@ const { currentUser, isAuthenticated } = useAppStore()
 const isExplorePage = computed(() => route.path.startsWith('/explore'))
 
 const navLinks = [
-  { label: 'Home', to: '/', icon: Home, exact: true },
+  { label: 'Accueil', to: '/', icon: Home, exact: true },
+  { label: 'Explorer', to: '/explore', icon: Compass },
+  { label: 'Histoire', to: '/history', icon: BookOpen },
+  { label: 'Expositions', to: '/exhibitions', icon: GalleryVerticalEnd },
   { label: 'Collections', to: '/collections', icon: Layers },
-  { label: 'Explore', to: '/explore', icon: Compass },
-  { label: 'About', to: '/about', icon: Info },
 ]
 
 const glassBarClass =
@@ -27,11 +36,11 @@ const glassBarClass =
     <header
       :class="[
         glassBarClass,
-        'fixed top-5 left-1/2 -translate-x-1/2 z-50 w-[min(94vw,660px)] p-1.5',
+        'fixed top-5 left-1/2 -translate-x-1/2 z-50 w-[min(95vw,760px)] p-1.5',
       ]"
     >
       <nav class="w-full" aria-label="Navigation principale">
-        <ul class="w-full flex items-center justify-between gap-1">
+        <ul class="w-full flex items-center justify-between gap-1 overflow-x-auto no-scrollbar">
           <VLink
             v-for="link in navLinks"
             :key="link.label"
@@ -39,14 +48,14 @@ const glassBarClass =
             :label="link.label"
             :icon="link.icon"
             :exact="link.exact"
-            class-name="!px-3 sm:!px-5 !py-2.5 !text-xs sm:!text-sm"
+            class-name="!px-2.5 sm:!px-4 !py-2 !text-[11px] sm:!text-xs"
           />
           <VLink
             v-if="!isAuthenticated"
             to="/auth"
             label="Connexion"
             :icon="LogIn"
-            class-name="!px-3 sm:!px-5 !py-2.5 !text-xs sm:!text-sm !bg-amber-200/20 !border-amber-200/35 !text-amber-100 hover:!bg-amber-200/30"
+            class-name="!px-2.5 sm:!px-4 !py-2 !text-[11px] sm:!text-xs !bg-amber-200/20 !border-amber-200/35 !text-amber-100 hover:!bg-amber-200/30"
           />
         </ul>
       </nav>
@@ -58,7 +67,7 @@ const glassBarClass =
       to="/profile"
       :class="[
         glassBarClass,
-        'fixed top-5 right-5 z-50 hidden md:flex items-center gap-2.5 pl-2 pr-4 py-1.5 hover:bg-white/18 transition-all duration-300',
+        'fixed top-5 right-5 z-50 hidden xl:flex items-center gap-2.5 pl-2 pr-4 py-1.5 hover:bg-white/18 transition-all duration-300',
       ]"
       aria-label="Ouvrir mon profil"
     >
@@ -77,17 +86,34 @@ const glassBarClass =
         <span class="text-xs font-semibold text-white max-w-[110px] truncate">
           {{ currentUser?.name }}
         </span>
-        <span class="text-[10px] text-white/60">Profil</span>
+        <span class="text-[10px] text-white/60">Mon espace</span>
       </div>
     </RouterLink>
 
-    <!-- Zone centrale : s'adapte au plein écran pour les rangées déroulantes de Home -->
+    <!-- Contenu principal -->
     <main
       class="flex-1 w-full flex flex-col items-center pt-28"
-      :class="isExplorePage ? 'justify-center pb-28 px-4' : 'pb-16'"
+      :class="isExplorePage ? 'justify-center pb-28 px-4' : 'pb-12'"
     >
       <RouterView />
     </main>
+
+    <!-- Pied de page discret avec mentions légales (hors Explore) -->
+    <footer
+      v-if="!isExplorePage"
+      class="w-full max-w-6xl mx-auto px-6 py-8 border-t border-white/10
+             flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/55"
+    >
+      <span>Museum · Plateforme culturelle numérique</span>
+      <div class="flex flex-wrap items-center gap-4">
+        <RouterLink to="/about" class="hover:text-white transition">À propos</RouterLink>
+        <RouterLink to="/terms" class="hover:text-white transition">Conditions d’utilisation</RouterLink>
+        <RouterLink to="/privacy" class="hover:text-white transition">Confidentialité</RouterLink>
+        <RouterLink v-if="isAuthenticated" to="/profile" class="xl:hidden text-amber-200 hover:text-amber-100 transition">
+          Mon profil
+        </RouterLink>
+      </div>
+    </footer>
 
     <!-- Barre de profil EN BAS : uniquement sur /explore ET lorsque connecté -->
     <footer

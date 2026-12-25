@@ -14,6 +14,10 @@ export interface Publication {
   dimensions: string
   location: string
   description: string
+  historicalContext?: string
+  artisticAnalysis?: string
+  provenance?: string
+  license?: string
   likesBy: string[]
   shares: number
   createdAt: string
@@ -29,6 +33,22 @@ export interface GalleryCollection {
   coverImage: string
   publicationIds: Array<string | number>
   savedBy: string[]
+  createdAt: string
+}
+
+export interface ArtworkComment {
+  id: string
+  publicationId: string | number
+  authorName: string
+  body: string
+  createdAt: string
+}
+
+export interface ContentReport {
+  id: string
+  targetType: 'publication' | 'comment'
+  targetId: string | number
+  reason: string
   createdAt: string
 }
 
@@ -49,12 +69,18 @@ export interface ToastMessage {
   tone?: 'info' | 'success' | 'warm'
 }
 
+const API_BASE = 'http://localhost:3001/api'
+
 const STORAGE_KEYS = {
   users: 'museum_users_v2',
   session: 'museum_session_v2',
+  token: 'museum_api_token_v2',
   publications: 'museum_publications_v2',
   collections: 'museum_collections_v2',
   saved: 'museum_saved_v2',
+  comments: 'museum_comments_v2',
+  history: 'museum_history_v2',
+  reports: 'museum_reports_v2',
 }
 
 const defaultPublications: Publication[] = [
@@ -71,8 +97,14 @@ const defaultPublications: Publication[] = [
     medium: 'Huile sur toile',
     dimensions: '44,5 × 39 cm',
     location: 'Mauritshuis, La Haye',
+    provenance: 'Wikimedia Commons / Mauritshuis',
+    license: 'Domaine public',
     description:
       'Chef-d’œuvre de la peinture néerlandaise, ce tronie saisissant capte un regard suspendu dans la lumière douce d’un atelier. Le bleu outremer du turban et l’éclat discret de la perle créent une intimité intemporelle.',
+    historicalContext:
+      'Réalisée au cœur du Siècle d’or néerlandais à Delft, cette toile illustre le goût pour les études de caractère appelées « tronies ».',
+    artisticAnalysis:
+      'L’arrière-plan sombre isole la figure et permet aux glacis lumineux du visage et de la perle de rayonner avec une économie de moyens remarquable.',
     likesBy: ['demo-1', 'demo-2', 'demo-3', 'demo-4'],
     shares: 18,
     createdAt: '2026-11-28',
@@ -90,8 +122,14 @@ const defaultPublications: Publication[] = [
     medium: 'Huile sur toile',
     dimensions: '48 × 63 cm',
     location: 'Musée Marmottan Monet, Paris',
+    provenance: 'Wikimedia Commons / Musée Marmottan Monet',
+    license: 'Domaine public',
     description:
-      'Peinte au lever du jour sur le port du Havre, cette toile a donné son nom à tout le mouvement impressionniste. Les reflets orangés qui dansent sur une brume bleutée privilégient la sensation à la ligne stricte.',
+      'Peinte au lever du jour sur le port du Havre, cette toile a donné son nom à tout le mouvement impressionniste. Les reflets orangés dansant sur une brume bleutée privilégient la sensation à la ligne stricte.',
+    historicalContext:
+      'Présentée lors de la première exposition des artistes indépendants en 1874, elle suscita un débat vif qui marqua l’entrée dans la peinture moderne.',
+    artisticAnalysis:
+      'Le contraste chaud-froid entre le soleil orange et le port bleu-gris crée une vibration optique immédiate.',
     likesBy: ['demo-1', 'demo-2', 'demo-5'],
     shares: 24,
     createdAt: '2026-11-30',
@@ -108,8 +146,14 @@ const defaultPublications: Publication[] = [
     medium: 'Tempera et pastel sur carton',
     dimensions: '91 × 73,5 cm',
     location: 'Musée national, Oslo',
+    provenance: 'Wikimedia Commons / Nasjonalmuseet',
+    license: 'Domaine public',
     description:
-      'Un ciel incandescent ondule au-dessus du fjord d’Oslo tandis qu’une silhouette androgyne absorbe la vibration du monde. Une exploration radicale de l’émotion humaine et de la couleur expressive.',
+      'Un ciel incandescent ondule au-dessus du fjord d’Oslo tandis qu’une silhouette absorbe la vibration du monde. Une exploration radicale de l’émotion humaine et de la couleur expressive.',
+    historicalContext:
+      'Inspirée par une promenade au crépuscule à Oslo décrite dans le journal de Munch, l’œuvre appartient à sa série « La Frise de la vie ».',
+    artisticAnalysis:
+      'Les courbes sinueuses du ciel et de l’eau s’opposent aux lignes droites fuyantes du pont, accentuant la tension émotionnelle.',
     likesBy: ['demo-2', 'demo-3', 'demo-4', 'demo-6'],
     shares: 31,
     createdAt: '2026-12-02',
@@ -127,8 +171,14 @@ const defaultPublications: Publication[] = [
     medium: 'Huile sur toile',
     dimensions: '24 × 33 cm',
     location: 'MoMA, New York',
+    provenance: 'Collection historique / référence documentaire',
+    license: 'Usage pédagogique / référence',
     description:
       'Les célèbres montres molles fondent dans un paysage catalan baigné d’une lumière dorée crépusculaire. Dalí interroge avec poésie la malléabilité du temps dans l’univers du rêve.',
+    historicalContext:
+      'Chef-d’œuvre du surréalisme peint en Catalogne, l’œuvre entre dans les collections du MoMA dès 1934.',
+    artisticAnalysis:
+      'Une facture très précise de type miniaturiste contraste avec la logique onirique des formes souples.',
     likesBy: ['demo-1', 'demo-3', 'demo-5', 'demo-7'],
     shares: 27,
     createdAt: '2026-12-04',
@@ -146,8 +196,14 @@ const defaultPublications: Publication[] = [
     medium: 'Huile sur isorel',
     dimensions: '78 × 65,3 cm',
     location: 'Art Institute of Chicago',
+    provenance: 'Wikimedia Commons / Google Art Project',
+    license: 'Domaine public',
     description:
       'Un portrait devenu icône culturelle où rigueur architecturale et humanité sobre dialoguent devant une maison de style gothique charpentier de l’Iowa.',
+    historicalContext:
+      'Peinte au début de la Grande Dépression, l’œuvre fut immédiatement remarquée à Chicago pour son réalisme précis.',
+    artisticAnalysis:
+      'La fenêtre en ogive, les verticales des vêtements et la fourche structurent une composition d’une grande discipline géométrique.',
     likesBy: ['demo-1', 'demo-4'],
     shares: 12,
     createdAt: '2026-12-06',
@@ -164,6 +220,8 @@ const defaultPublications: Publication[] = [
     medium: 'Installation & pigments',
     dimensions: 'Variable',
     location: 'Palma de Majorque',
+    provenance: 'Unsplash (licence libre)',
+    license: 'Licence Unsplash',
     description:
       'Un dialogue lumineux entre architecture minérale et abstraction contemporaine, pensé comme un espace de calme et de respiration visuelle.',
     likesBy: ['demo-2', 'demo-5'],
@@ -183,8 +241,10 @@ const defaultPublications: Publication[] = [
     medium: 'Huile sur bois',
     dimensions: '76 × 61 cm',
     location: 'Alte Pinakothek, Munich',
+    provenance: 'Wikimedia Commons / Web Gallery of Art',
+    license: 'Domaine public',
     description:
-      'Toute la fougue baroque de Rubens s’exprime dans le modelé chaleureux des carnations, la richesse des ombres et l’énergie joyeuse de la scène mythologique.',
+      'Toute la fougue baroque de Rubens s’exprime dans le modelé chaleureux des carnations, la richesse des ombres et l’énergie de la scène mythologique.',
     likesBy: ['demo-3', 'demo-6'],
     shares: 11,
     createdAt: '2026-12-09',
@@ -201,6 +261,8 @@ const defaultPublications: Publication[] = [
     medium: 'Huile sur toile',
     dimensions: '119 × 179 cm',
     location: 'Musée du Louvre, Paris',
+    provenance: 'Wikimedia Commons',
+    license: 'Domaine public',
     description:
       'Une nature ordonnée comme une symphonie architecturale : arbres sculptés par la lumière, ciel apaisé et équilibre harmonieux entre premier plan et horizon.',
     likesBy: ['demo-1', 'demo-7'],
@@ -219,6 +281,8 @@ const defaultPublications: Publication[] = [
     medium: 'Huile sur toile',
     dimensions: '127 × 101 cm',
     location: 'National Gallery, Londres',
+    provenance: 'Wikimedia Commons',
+    license: 'Domaine public',
     description:
       'Une touche aérienne et des teintes dorées typiques du siècle des Lumières, où la tendresse du paysage anglais enveloppe les personnages.',
     likesBy: ['demo-2', 'demo-4'],
@@ -237,6 +301,8 @@ const defaultPublications: Publication[] = [
     medium: 'Huile sur toile',
     dimensions: '132 × 108 cm',
     location: 'Collection Royale',
+    provenance: 'Wikimedia Commons',
+    license: 'Domaine public',
     description:
       'Élégance souveraine et maîtrise des étoffes : Van Dyck sublime la posture de son modèle par une lumière rasante d’une grande finesse.',
     likesBy: ['demo-1', 'demo-3'],
@@ -255,6 +321,8 @@ const defaultPublications: Publication[] = [
     medium: 'Huile sur toile',
     dimensions: '185 × 140 cm',
     location: 'Musées Royaux, Bruxelles',
+    provenance: 'Wikimedia Commons',
+    license: 'Domaine public',
     description:
       'Une grande diagonale dynamique entraîne le regard à travers des draperies chatoyantes et des contrastes chaleureux.',
     likesBy: ['demo-5'],
@@ -273,6 +341,8 @@ const defaultPublications: Publication[] = [
     medium: 'Huile sur toile',
     dimensions: '98 × 74 cm',
     location: 'Kunsthistorisches Museum, Vienne',
+    provenance: 'Wikimedia Commons',
+    license: 'Domaine public',
     description:
       'La virtuosité du pinceau alliée à des glacis d’ambre révèle toute la chaleur et la vitalité de l’atelier flamand.',
     likesBy: ['demo-2', 'demo-6'],
@@ -349,7 +419,6 @@ function loadJson<T>(key: string, fallback: T): T {
   }
 }
 
-// État partagé singleton
 const users = ref<UserProfile[]>(loadJson(STORAGE_KEYS.users, []))
 const currentUserId = ref<string | null>(
   localStorage.getItem(STORAGE_KEYS.session)
@@ -363,6 +432,11 @@ const collections = ref<GalleryCollection[]>(
 const savedMap = ref<Record<string, Array<string | number>>>(
   loadJson(STORAGE_KEYS.saved, {})
 )
+const comments = ref<ArtworkComment[]>(loadJson(STORAGE_KEYS.comments, []))
+const visitHistory = ref<Array<string | number>>(
+  loadJson(STORAGE_KEYS.history, [])
+)
+const reports = ref<ContentReport[]>(loadJson(STORAGE_KEYS.reports, []))
 const toasts = ref<ToastMessage[]>([])
 
 watch(users, (v) => localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(v)), {
@@ -385,8 +459,24 @@ watch(
 watch(savedMap, (v) => localStorage.setItem(STORAGE_KEYS.saved, JSON.stringify(v)), {
   deep: true,
 })
+watch(
+  comments,
+  (v) => localStorage.setItem(STORAGE_KEYS.comments, JSON.stringify(v)),
+  { deep: true }
+)
+watch(
+  visitHistory,
+  (v) => localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(v)),
+  { deep: true }
+)
+watch(
+  reports,
+  (v) => localStorage.setItem(STORAGE_KEYS.reports, JSON.stringify(v)),
+  { deep: true }
+)
 
 let toastSeq = 0
+let lastRandomId: string | number | null = null
 
 function pushToast(text: string, tone: ToastMessage['tone'] = 'info') {
   const id = ++toastSeq
@@ -450,6 +540,7 @@ export function useAppStore() {
 
   function logout() {
     currentUserId.value = null
+    localStorage.removeItem(STORAGE_KEYS.token)
     pushToast('À très vite dans la galerie')
   }
 
@@ -463,6 +554,42 @@ export function useAppStore() {
 
   function getPublicationById(id: string | number) {
     return publications.value.find((p) => String(p.id) === String(id)) ?? null
+  }
+
+  // Envoi d'un fichier image (API SQLite /api/upload si lancée, sinon DataURL local)
+  async function uploadImageFile(file: File): Promise<string> {
+    if (!file.type.startsWith('image/')) {
+      throw new Error('Veuillez sélectionner un fichier image valide.')
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error('L’image ne doit pas dépasser 5 Mo.')
+    }
+
+    const token = localStorage.getItem(STORAGE_KEYS.token)
+    if (token) {
+      try {
+        const form = new FormData()
+        form.append('image', file)
+        const res = await fetch(`${API_BASE}/upload`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          body: form,
+        })
+        if (res.ok) {
+          const data = await res.json()
+          if (data?.url) return data.url
+        }
+      } catch {
+        // Fallback local si le serveur SQLite n'est pas démarré
+      }
+    }
+
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result || ''))
+      reader.onerror = () => reject(new Error('Impossible de lire ce fichier.'))
+      reader.readAsDataURL(file)
+    })
   }
 
   function addPublication(payload: {
@@ -490,6 +617,8 @@ export function useAppStore() {
       medium: payload.medium?.trim() || 'Technique mixte',
       dimensions: 'Format galerie',
       location: payload.location?.trim() || 'Collection personnelle',
+      provenance: 'Publication utilisateur',
+      license: 'Droits réservés à l’auteur',
       description:
         payload.description?.trim() ||
         'Une nouvelle création exposée dans la galerie communautaire.',
@@ -562,6 +691,73 @@ export function useAppStore() {
     }
   }
 
+  // Commentaires
+  function getComments(pubId: string | number) {
+    return comments.value.filter(
+      (c) => String(c.publicationId) === String(pubId)
+    )
+  }
+
+  function addComment(pubId: string | number, body: string) {
+    const clean = body.trim()
+    if (!clean) return
+    comments.value.unshift({
+      id: `cmt-${Date.now()}`,
+      publicationId: pubId,
+      authorName: currentUser.value?.name || 'Visiteur',
+      body: clean.slice(0, 500),
+      createdAt: new Date().toLocaleDateString('fr-FR'),
+    })
+    pushToast('Commentaire publié', 'success')
+  }
+
+  // Signalement
+  function reportContent(
+    targetType: 'publication' | 'comment',
+    targetId: string | number,
+    reason: string
+  ) {
+    reports.value.push({
+      id: `rep-${Date.now()}`,
+      targetType,
+      targetId,
+      reason,
+      createdAt: new Date().toISOString(),
+    })
+    pushToast('Signalement enregistré. Merci pour votre vigilance.', 'warm')
+  }
+
+  // Carnet de visite
+  function recordVisit(pubId: string | number) {
+    visitHistory.value = [
+      pubId,
+      ...visitHistory.value.filter((id) => String(id) !== String(pubId)),
+    ].slice(0, 12)
+  }
+
+  function clearHistory() {
+    visitHistory.value = []
+    pushToast('Historique de visite effacé')
+  }
+
+  const recentVisitedPublications = computed(() =>
+    visitHistory.value
+      .map((id) => getPublicationById(id))
+      .filter((p): p is Publication => Boolean(p))
+  )
+
+  // Découverte aléatoire sans répétition immédiate
+  function getRandomPublication(): Publication | null {
+    if (!publications.value.length) return null
+    const pool = publications.value.filter(
+      (p) => String(p.id) !== String(lastRandomId)
+    )
+    const list = pool.length ? pool : publications.value
+    const picked = list[Math.floor(Math.random() * list.length)]
+    lastRandomId = picked.id
+    return picked
+  }
+
   // Collections
   function createCollection(payload: {
     title: string
@@ -583,9 +779,7 @@ export function useAppStore() {
         'Une sélection personnelle autour d’une émotion visuelle.',
       theme: payload.theme,
       coverImage:
-        firstPub?.image ||
-        publications.value[0]?.image ||
-        '/museum-hall.jpg',
+        firstPub?.image || publications.value[0]?.image || '/museum-hall.jpg',
       publicationIds: payload.publicationIds,
       savedBy: [],
       createdAt: new Date().toISOString().slice(0, 10),
@@ -658,7 +852,7 @@ export function useAppStore() {
         return
       }
     } catch {
-      // Utilisateur a annulé ou navigateur bloque -> copie presse-papiers
+      // Fallback copie
     }
     try {
       await navigator.clipboard.writeText(url)
@@ -668,7 +862,6 @@ export function useAppStore() {
     }
   }
 
-  // Sélections calculées
   const myPublications = computed(() =>
     currentUser.value
       ? publications.value.filter((p) => p.ownerId === currentUser.value!.id)
@@ -713,6 +906,7 @@ export function useAppStore() {
     publications,
     collections,
     toasts,
+    recentVisitedPublications,
     myPublications,
     myLikedPublications,
     mySavedPublications,
@@ -725,12 +919,19 @@ export function useAppStore() {
     logout,
     updateProfile,
     getPublicationById,
+    uploadImageFile,
     addPublication,
     deletePublication,
     isLiked,
     toggleLike,
     isSaved,
     toggleSave,
+    getComments,
+    addComment,
+    reportContent,
+    recordVisit,
+    clearHistory,
+    getRandomPublication,
     createCollection,
     deleteCollection,
     isCollectionSaved,

@@ -6,18 +6,21 @@ import {
   Bookmark,
   Grid3x3,
   Heart,
+  History,
   ImagePlus,
   Layers,
   LogOut,
   Pencil,
   Share2,
   Trash2,
+  Upload,
   X,
 } from 'lucide-vue-next'
+import SmartImage from '../components/SmartImage.vue'
 import { useAppStore } from '../composables/useAppStore'
 import type { ArtworkTheme } from '../composables/useClassicalAudio'
 
-type Tab = 'posts' | 'likes' | 'saved' | 'collections' | 'received'
+type Tab = 'posts' | 'likes' | 'saved' | 'collections' | 'received' | 'history'
 
 const router = useRouter()
 const {
@@ -27,19 +30,21 @@ const {
   myLikedPublications,
   mySavedPublications,
   likedOnMyPublications,
+  recentVisitedPublications,
   totalLikesReceived,
   myCollections,
   savedCollections,
+  uploadImageFile,
   addPublication,
   deletePublication,
   updateProfile,
+  clearHistory,
   shareItem,
   logout,
 } = useAppStore()
 
 const activeTab = ref<Tab>('posts')
 
-// Modales
 const showPublishModal = ref(false)
 const showEditModal = ref(false)
 
@@ -50,6 +55,8 @@ const newLocation = ref('')
 const newTheme = ref<ArtworkTheme>('Moderne')
 const newImage = ref('')
 const newDescription = ref('')
+const uploadError = ref('')
+const isUploading = ref(false)
 
 const editName = ref('')
 const editHandle = ref('')
@@ -81,6 +88,22 @@ function saveEdit() {
   showEditModal.value = false
 }
 
+async function handleFileSelect(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  uploadError.value = ''
+  isUploading.value = true
+  try {
+    newImage.value = await uploadImageFile(file)
+  } catch (err) {
+    uploadError.value =
+      err instanceof Error ? err.message : 'Erreur lors du chargement de l’image.'
+  } finally {
+    isUploading.value = false
+  }
+}
+
 function handlePublish() {
   if (!newTitle.value.trim() || !newImage.value.trim()) return
   addPublication({
@@ -97,6 +120,7 @@ function handlePublish() {
   newLocation.value = ''
   newImage.value = ''
   newDescription.value = ''
+  uploadError.value = ''
   showPublishModal.value = false
   activeTab.value = 'posts'
 }
@@ -125,6 +149,8 @@ const displayedPublications = computed(() => {
       return mySavedPublications.value
     case 'received':
       return likedOnMyPublications.value
+    case 'history':
+      return recentVisitedPublications.value
     default:
       return []
   }
@@ -141,7 +167,6 @@ const allProfileCollections = computed(() => {
 </script>
 
 <template>
-  <!-- Non connecté -->
   <section
     v-if="!isAuthenticated"
     class="max-w-md mx-auto my-12 text-center p-8 rounded-[2rem]
@@ -149,7 +174,7 @@ const allProfileCollections = computed(() => {
   >
     <h1 class="text-2xl font-semibold text-white">Votre espace personnel</h1>
     <p class="mt-2 text-sm text-white/70">
-      Connectez-vous pour retrouver vos œuvres, likes, favoris et collections.
+      Connectez-vous pour retrouver vos œuvres, likes, favoris, collections et carnet de visite.
     </p>
     <RouterLink
       to="/auth"
@@ -160,9 +185,7 @@ const allProfileCollections = computed(() => {
     </RouterLink>
   </section>
 
-  <!-- Style TikTok épuré & chaleureux -->
   <div v-else class="w-full max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
-    <!-- En-tête centré façon TikTok -->
     <header class="flex flex-col items-center text-center pt-4 space-y-4">
       <div class="relative">
         <img
@@ -178,44 +201,29 @@ const allProfileCollections = computed(() => {
       </div>
 
       <div class="space-y-1">
-        <h1 class="text-xl sm:text-2xl font-bold text-white">
-          {{ currentUser?.name }}
-        </h1>
-        <p class="text-sm text-amber-200/85 font-medium">
-          {{ currentUser?.handle }}
-        </p>
+        <h1 class="text-xl sm:text-2xl font-bold text-white">{{ currentUser?.name }}</h1>
+        <p class="text-sm text-amber-200/85 font-medium">{{ currentUser?.handle }}</p>
       </div>
 
-      <!-- 3 stats alignées façon TikTok -->
       <div class="flex items-center justify-center gap-8 sm:gap-12 py-1">
         <div class="flex flex-col items-center">
-          <span class="text-lg sm:text-xl font-bold text-white">
-            {{ myPublications.length }}
-          </span>
+          <span class="text-lg sm:text-xl font-bold text-white">{{ myPublications.length }}</span>
           <span class="text-xs text-white/60">Œuvres</span>
         </div>
         <div class="h-6 w-px bg-white/15" aria-hidden="true" />
         <div class="flex flex-col items-center">
-          <span class="text-lg sm:text-xl font-bold text-white">
-            {{ totalLikesReceived }}
-          </span>
+          <span class="text-lg sm:text-xl font-bold text-white">{{ totalLikesReceived }}</span>
           <span class="text-xs text-white/60">J’aime reçus</span>
         </div>
         <div class="h-6 w-px bg-white/15" aria-hidden="true" />
         <div class="flex flex-col items-center">
-          <span class="text-lg sm:text-xl font-bold text-white">
-            {{ mySavedPublications.length }}
-          </span>
+          <span class="text-lg sm:text-xl font-bold text-white">{{ mySavedPublications.length }}</span>
           <span class="text-xs text-white/60">Favoris</span>
         </div>
       </div>
 
-      <!-- Bio -->
-      <p class="text-sm text-white/75 max-w-md leading-relaxed">
-        {{ currentUser?.bio }}
-      </p>
+      <p class="text-sm text-white/75 max-w-md leading-relaxed">{{ currentUser?.bio }}</p>
 
-      <!-- Boutons d'action -->
       <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
         <button
           type="button"
@@ -234,14 +242,13 @@ const allProfileCollections = computed(() => {
           @click="openEdit"
         >
           <Pencil class="size-3.5" />
-          Modifier le profil
+          Modifier
         </button>
 
         <button
           type="button"
           class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-medium
                  bg-white/12 border border-white/25 text-white hover:bg-white/20 active:scale-95 transition cursor-pointer"
-          aria-label="Partager le profil"
           @click="handleShareProfile"
         >
           <Share2 class="size-3.5" />
@@ -250,9 +257,9 @@ const allProfileCollections = computed(() => {
 
         <button
           type="button"
+          aria-label="Déconnexion"
           class="grid place-items-center size-10 rounded-full
                  bg-red-500/15 border border-red-400/30 text-red-200 hover:bg-red-500/25 active:scale-95 transition cursor-pointer"
-          aria-label="Déconnexion"
           @click="handleLogout"
         >
           <LogOut class="size-4" />
@@ -260,84 +267,81 @@ const allProfileCollections = computed(() => {
       </div>
     </header>
 
-    <!-- Barre d'onglets soulignée pleine largeur façon TikTok -->
-    <nav
-      class="grid grid-cols-5 border-b border-white/15"
-      aria-label="Sections du profil"
-    >
+    <!-- Onglets soulignés façon TikTok + Carnet de visite -->
+    <nav class="grid grid-cols-6 border-b border-white/15" aria-label="Sections du profil">
       <button
         type="button"
-        class="flex items-center justify-center gap-1.5 py-3.5 border-b-2 text-xs sm:text-sm font-medium transition cursor-pointer"
-        :class="
-          activeTab === 'posts'
-            ? 'border-amber-200 text-white'
-            : 'border-transparent text-white/55 hover:text-white/85'
-        "
+        class="flex items-center justify-center gap-1 py-3.5 border-b-2 text-[11px] sm:text-xs font-medium transition cursor-pointer"
+        :class="activeTab === 'posts' ? 'border-amber-200 text-white' : 'border-transparent text-white/55 hover:text-white/85'"
         @click="activeTab = 'posts'"
       >
-        <Grid3x3 class="size-4.5" />
+        <Grid3x3 class="size-4" />
         <span class="hidden sm:inline">Œuvres</span>
       </button>
 
       <button
         type="button"
-        class="flex items-center justify-center gap-1.5 py-3.5 border-b-2 text-xs sm:text-sm font-medium transition cursor-pointer"
-        :class="
-          activeTab === 'likes'
-            ? 'border-red-400 text-white'
-            : 'border-transparent text-white/55 hover:text-white/85'
-        "
+        class="flex items-center justify-center gap-1 py-3.5 border-b-2 text-[11px] sm:text-xs font-medium transition cursor-pointer"
+        :class="activeTab === 'likes' ? 'border-red-400 text-white' : 'border-transparent text-white/55 hover:text-white/85'"
         @click="activeTab = 'likes'"
       >
-        <Heart class="size-4.5" />
+        <Heart class="size-4" />
         <span class="hidden sm:inline">Likes</span>
       </button>
 
       <button
         type="button"
-        class="flex items-center justify-center gap-1.5 py-3.5 border-b-2 text-xs sm:text-sm font-medium transition cursor-pointer"
-        :class="
-          activeTab === 'saved'
-            ? 'border-yellow-300 text-white'
-            : 'border-transparent text-white/55 hover:text-white/85'
-        "
+        class="flex items-center justify-center gap-1 py-3.5 border-b-2 text-[11px] sm:text-xs font-medium transition cursor-pointer"
+        :class="activeTab === 'saved' ? 'border-yellow-300 text-white' : 'border-transparent text-white/55 hover:text-white/85'"
         @click="activeTab = 'saved'"
       >
-        <Bookmark class="size-4.5" />
+        <Bookmark class="size-4" />
         <span class="hidden sm:inline">Favoris</span>
       </button>
 
       <button
         type="button"
-        class="flex items-center justify-center gap-1.5 py-3.5 border-b-2 text-xs sm:text-sm font-medium transition cursor-pointer"
-        :class="
-          activeTab === 'collections'
-            ? 'border-amber-200 text-white'
-            : 'border-transparent text-white/55 hover:text-white/85'
-        "
+        class="flex items-center justify-center gap-1 py-3.5 border-b-2 text-[11px] sm:text-xs font-medium transition cursor-pointer"
+        :class="activeTab === 'collections' ? 'border-amber-200 text-white' : 'border-transparent text-white/55 hover:text-white/85'"
         @click="activeTab = 'collections'"
       >
-        <Layers class="size-4.5" />
+        <Layers class="size-4" />
         <span class="hidden sm:inline">Collections</span>
       </button>
 
       <button
         type="button"
-        class="flex items-center justify-center gap-1.5 py-3.5 border-b-2 text-xs sm:text-sm font-medium transition cursor-pointer"
-        :class="
-          activeTab === 'received'
-            ? 'border-amber-200 text-white'
-            : 'border-transparent text-white/55 hover:text-white/85'
-        "
+        class="flex items-center justify-center gap-1 py-3.5 border-b-2 text-[11px] sm:text-xs font-medium transition cursor-pointer"
+        :class="activeTab === 'received' ? 'border-amber-200 text-white' : 'border-transparent text-white/55 hover:text-white/85'"
         @click="activeTab = 'received'"
       >
-        <Award class="size-4.5" />
+        <Award class="size-4" />
         <span class="hidden sm:inline">Reçus</span>
+      </button>
+
+      <button
+        type="button"
+        class="flex items-center justify-center gap-1 py-3.5 border-b-2 text-[11px] sm:text-xs font-medium transition cursor-pointer"
+        :class="activeTab === 'history' ? 'border-amber-200 text-white' : 'border-transparent text-white/55 hover:text-white/85'"
+        @click="activeTab = 'history'"
+      >
+        <History class="size-4" />
+        <span class="hidden sm:inline">Carnet</span>
       </button>
     </nav>
 
-    <!-- Grille dense 3 colonnes façon TikTok -->
-    <section v-if="activeTab !== 'collections'">
+    <!-- Grille 3 colonnes -->
+    <section v-if="activeTab !== 'collections'" class="space-y-4">
+      <div v-if="activeTab === 'history' && recentVisitedPublications.length" class="flex justify-end">
+        <button
+          type="button"
+          class="text-xs text-white/60 hover:text-red-300 transition cursor-pointer"
+          @click="clearHistory"
+        >
+          Effacer l’historique de visite
+        </button>
+      </div>
+
       <div
         v-if="displayedPublications.length"
         class="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3"
@@ -348,11 +352,7 @@ const allProfileCollections = computed(() => {
           class="group relative aspect-[3/4] rounded-2xl overflow-hidden bg-neutral-900 border border-white/15"
         >
           <RouterLink :to="`/artwork/${pub.id}`" class="block w-full h-full">
-            <img
-              :src="pub.image"
-              :alt="pub.title"
-              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
+            <SmartImage :src="pub.image" :alt="pub.title" class="w-full h-full" />
             <div
               class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-3"
             >
@@ -378,49 +378,21 @@ const allProfileCollections = computed(() => {
         </div>
       </div>
 
-      <div v-else class="text-center py-16 space-y-3">
-        <p class="text-sm text-white/60">
-          {{
-            activeTab === 'posts'
-              ? 'Vous n’avez pas encore publié d’œuvre.'
-              : activeTab === 'likes'
-                ? 'Aucune œuvre aimée pour le moment.'
-                : activeTab === 'saved'
-                  ? 'Aucun favori enregistré pour le moment.'
-                  : 'Aucun like reçu sur vos publications pour le moment.'
-          }}
-        </p>
-        <button
-          v-if="activeTab === 'posts'"
-          type="button"
-          class="px-5 py-2.5 rounded-full text-xs font-semibold bg-amber-200/90 text-neutral-950 cursor-pointer"
-          @click="showPublishModal = true"
-        >
-          Publier ma première œuvre
-        </button>
-      </div>
+      <p v-else class="text-center text-sm text-white/60 py-16">
+        Aucun élément dans cette section pour le moment.
+      </p>
     </section>
 
-    <!-- Onglet Collections -->
     <section v-else>
-      <div
-        v-if="allProfileCollections.length"
-        class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"
-      >
+      <div v-if="allProfileCollections.length" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <RouterLink
           v-for="col in allProfileCollections"
           :key="col.id"
           to="/collections"
           class="group grid aspect-[4/3] rounded-2xl overflow-hidden border border-white/20"
         >
-          <img
-            :src="col.coverImage"
-            :alt="col.title"
-            class="col-start-1 row-start-1 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-          <div
-            class="col-start-1 row-start-1 bg-gradient-to-t from-black/85 via-black/25 to-transparent p-4 flex flex-col justify-end"
-          >
+          <SmartImage :src="col.coverImage" :alt="col.title" class="col-start-1 row-start-1 w-full h-full" />
+          <div class="col-start-1 row-start-1 z-10 bg-gradient-to-t from-black/85 via-black/25 to-transparent p-4 flex flex-col justify-end">
             <span class="text-[10px] uppercase tracking-[0.14em] text-amber-200">
               {{ col.theme }} · {{ col.publicationIds.length }} œuvres
             </span>
@@ -428,46 +400,69 @@ const allProfileCollections = computed(() => {
           </div>
         </RouterLink>
       </div>
-      <div v-else class="text-center py-16">
-        <p class="text-sm text-white/60">
-          Aucune collection créée ou enregistrée pour le moment.
-        </p>
-        <RouterLink
-          to="/collections"
-          class="inline-block mt-4 px-5 py-2.5 rounded-full text-xs font-semibold bg-amber-200/90 text-neutral-950"
-        >
-          Explorer les collections
-        </RouterLink>
-      </div>
+      <p v-else class="text-center text-sm text-white/60 py-16">
+        Aucune collection créée ou enregistrée pour le moment.
+      </p>
     </section>
 
-    <!-- Modale Publication -->
+    <!-- Modale Publication : upload de fichier image OU lien -->
     <div
       v-if="showPublishModal"
-      class="fixed inset-0 z-[80] grid place-items-center p-4 bg-black/65 backdrop-blur-md"
+      class="fixed inset-0 z-[80] grid place-items-center p-4 bg-black/70 backdrop-blur-md"
     >
-      <div
-        class="w-full max-w-lg rounded-[2rem] p-6 sm:p-7
-               bg-neutral-950/90 border border-white/25 space-y-5"
-      >
+      <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-[2rem] p-6 sm:p-7 bg-neutral-950/95 border border-white/25 space-y-5">
         <div class="flex items-center justify-between">
           <h2 class="text-xl font-semibold text-white">Publier une œuvre</h2>
-          <button
-            type="button"
-            class="text-white/60 hover:text-white cursor-pointer"
-            @click="showPublishModal = false"
-          >
+          <button type="button" class="text-white/60 hover:text-white cursor-pointer" @click="showPublishModal = false">
             <X class="size-5" />
           </button>
         </div>
 
         <form class="space-y-3.5" @submit.prevent="handlePublish">
+          <!-- Upload de fichier local -->
+          <label
+            class="flex flex-col items-center justify-center gap-2 p-5 rounded-2xl border-2 border-dashed border-white/25 bg-white/5 hover:bg-white/10 hover:border-amber-200/50 transition cursor-pointer"
+          >
+            <Upload class="size-6 text-amber-200" />
+            <span class="text-xs font-medium text-white">
+              {{ isUploading ? 'Chargement...' : 'Importer une image depuis votre appareil' }}
+            </span>
+            <span class="text-[11px] text-white/50">JPG, PNG, WebP · 5 Mo max</span>
+            <input
+              type="file"
+              accept="image/*"
+              class="sr-only"
+              @change="handleFileSelect"
+            />
+          </label>
+
+          <!-- Aperçu en direct -->
+          <div v-if="newImage" class="relative h-44 rounded-2xl overflow-hidden border border-white/20">
+            <SmartImage :src="newImage" alt="Aperçu de l’œuvre" class="w-full h-full" />
+            <button
+              type="button"
+              class="absolute top-2 right-2 grid place-items-center size-7 rounded-full bg-black/60 text-white cursor-pointer"
+              @click="newImage = ''"
+            >
+              <X class="size-4" />
+            </button>
+          </div>
+
+          <p v-if="uploadError" class="text-xs text-red-300">{{ uploadError }}</p>
+
+          <input
+            v-model="newImage"
+            placeholder="Ou collez un lien d’image (https://...)"
+            class="w-full px-4 py-3 rounded-2xl bg-white/10 border border-white/20 text-sm text-white placeholder:text-white/40 outline-none"
+          />
+
           <input
             v-model="newTitle"
             required
             placeholder="Titre de l’œuvre"
             class="w-full px-4 py-3 rounded-2xl bg-white/10 border border-white/20 text-sm text-white placeholder:text-white/40 outline-none"
           />
+
           <div class="grid grid-cols-2 gap-3">
             <select
               v-model="newTheme"
@@ -481,34 +476,31 @@ const allProfileCollections = computed(() => {
               class="px-4 py-3 rounded-2xl bg-white/10 border border-white/20 text-sm text-white placeholder:text-white/40 outline-none"
             />
           </div>
+
           <div class="grid grid-cols-2 gap-3">
             <input
               v-model="newMedium"
-              placeholder="Technique (ex : Huile sur toile)"
+              placeholder="Technique"
               class="px-4 py-3 rounded-2xl bg-white/10 border border-white/20 text-sm text-white placeholder:text-white/40 outline-none"
             />
             <input
               v-model="newLocation"
-              placeholder="Lieu / ville"
+              placeholder="Lieu"
               class="px-4 py-3 rounded-2xl bg-white/10 border border-white/20 text-sm text-white placeholder:text-white/40 outline-none"
             />
           </div>
-          <input
-            v-model="newImage"
-            type="url"
-            required
-            placeholder="Lien direct de l’image (https://...)"
-            class="w-full px-4 py-3 rounded-2xl bg-white/10 border border-white/20 text-sm text-white placeholder:text-white/40 outline-none"
-          />
+
           <textarea
             v-model="newDescription"
             rows="3"
-            placeholder="Histoire ou note de l’artiste..."
+            placeholder="Histoire ou description de l’œuvre..."
             class="w-full px-4 py-3 rounded-2xl bg-white/10 border border-white/20 text-sm text-white placeholder:text-white/40 outline-none resize-none"
           />
+
           <button
             type="submit"
-            class="w-full py-3 rounded-full text-sm font-semibold bg-amber-200/95 text-neutral-950 hover:bg-amber-100 cursor-pointer"
+            :disabled="!newImage"
+            class="w-full py-3 rounded-full text-sm font-semibold bg-amber-200/95 text-neutral-950 hover:bg-amber-100 disabled:opacity-40 cursor-pointer"
           >
             Publier dans la galerie
           </button>
@@ -519,23 +511,15 @@ const allProfileCollections = computed(() => {
     <!-- Modale Édition profil -->
     <div
       v-if="showEditModal"
-      class="fixed inset-0 z-[80] grid place-items-center p-4 bg-black/65 backdrop-blur-md"
+      class="fixed inset-0 z-[80] grid place-items-center p-4 bg-black/70 backdrop-blur-md"
     >
-      <div
-        class="w-full max-w-md rounded-[2rem] p-6 sm:p-7
-               bg-neutral-950/90 border border-white/25 space-y-5"
-      >
+      <div class="w-full max-w-md rounded-[2rem] p-6 sm:p-7 bg-neutral-950/95 border border-white/25 space-y-5">
         <div class="flex items-center justify-between">
           <h2 class="text-xl font-semibold text-white">Modifier le profil</h2>
-          <button
-            type="button"
-            class="text-white/60 hover:text-white cursor-pointer"
-            @click="showEditModal = false"
-          >
+          <button type="button" class="text-white/60 hover:text-white cursor-pointer" @click="showEditModal = false">
             <X class="size-5" />
           </button>
         </div>
-
         <form class="space-y-3.5" @submit.prevent="saveEdit">
           <input
             v-model="editName"
@@ -557,7 +541,7 @@ const allProfileCollections = computed(() => {
             type="submit"
             class="w-full py-3 rounded-full text-sm font-semibold bg-amber-200/95 text-neutral-950 hover:bg-amber-100 cursor-pointer"
           >
-            Enregistrer les modifications
+            Enregistrer
           </button>
         </form>
       </div>

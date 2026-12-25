@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SmartImage from './SmartImage.vue'
 import type { Publication } from '../composables/useAppStore'
 
 export type { Publication }
@@ -20,21 +21,19 @@ defineProps<{
            transition-all duration-500"
     :class="isActive ? 'ring-1 ring-amber-200/35' : 'brightness-90'"
   >
-    <!-- Élément 1 : image de la publication -->
-    <img
+    <!-- Élément 1 : image avec skeleton et icône de secours -->
+    <SmartImage
       :src="publication.image"
       :alt="publication.title"
-      draggable="false"
-      loading="lazy"
-      class="col-start-1 row-start-1 w-full h-full object-cover"
+      class="col-start-1 row-start-1 w-full h-full"
     />
 
-    <!-- Élément 2 : bandeau texte superposé en bas (glassmorphism) -->
+    <!-- Élément 2 : bandeau texte superposé en bas (glassmorphism sobre) -->
     <div
-      class="col-start-1 row-start-1 self-end m-3 p-4 rounded-2xl
-             bg-black/28 backdrop-blur-2xl backdrop-saturate-[180%]
-             border border-white/25
-             shadow-[inset_0_1px_1px_rgba(255,255,255,0.42),0_8px_24px_rgba(0,0,0,0.22)]"
+      class="col-start-1 row-start-1 self-end m-3 p-4 rounded-2xl z-10
+             bg-black/38 backdrop-blur-2xl backdrop-saturate-[160%]
+             border border-white/20
+             shadow-[inset_0_1px_1px_rgba(255,255,255,0.35),0_8px_24px_rgba(0,0,0,0.22)]"
     >
       <div class="flex items-center justify-between gap-2 mb-1">
         <span

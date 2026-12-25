@@ -1,2 +1,27 @@
 @import "tailwindcss";
 @plugin "daisyui";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #14100d;
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgba(253, 230, 138, 0.8);
+    outline-offset: 2px;
+  }
+}
+
+/* Respecte la préférence système de réduction des animations (WCAG 2.2) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

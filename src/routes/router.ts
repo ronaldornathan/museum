@@ -22,6 +22,16 @@ const routes: RouteRecordRaw[] = [
         component: () => import('../pages/Explore.vue'),
       },
       {
+        path: 'history',
+        name: 'history',
+        component: () => import('../pages/ArtHistory.vue'),
+      },
+      {
+        path: 'exhibitions',
+        name: 'exhibitions',
+        component: () => import('../pages/Exhibitions.vue'),
+      },
+      {
         path: 'collections',
         name: 'collections',
         component: () => import('../pages/Collections.vue'),
@@ -40,6 +50,16 @@ const routes: RouteRecordRaw[] = [
         path: 'about',
         name: 'about',
         component: () => import('../pages/About.vue'),
+      },
+      {
+        path: 'terms',
+        name: 'terms',
+        component: () => import('../pages/Terms.vue'),
+      },
+      {
+        path: 'privacy',
+        name: 'privacy',
+        component: () => import('../pages/Privacy.vue'),
       },
       {
         path: 'artwork/:id',
